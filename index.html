@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jhatpatindia — 10 Min Delivery</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f4f6f9; color: #171a21; }
+
+    #splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(155deg, #f8cb46, #ffe37a 60%, #0c831f 190%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity .35s ease;
+    }
+    #splash.hide { opacity: 0; pointer-events: none; }
+    .bolt {
+      width: 96px; height: 96px; border-radius: 26px; background: #0c831f; color: #f8cb46;
+      display: grid; place-items: center; font-size: 44px; font-weight: 900;
+      animation: bounceIn .6s ease;
+    }
+    @keyframes bounceIn { from { transform: scale(.5); } to { transform: scale(1); } }
+
+    #loginScreen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+      background: linear-gradient(180deg, #f8cb46 0 210px, #f4f6f9 210px 100%);
+    }
+    .card {
+      width: 100%; max-width: 410px; background: #fff; border-radius: 22px; padding: 22px;
+      box-shadow: 0 14px 34px rgba(0,0,0,.1);
+    }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    .prefix { background: #eef2f6; border: 1.5px solid #d1d5db; border-radius: 12px; padding: 12px; font-weight: 800; color: #0c831f; }
+    input, select, textarea {
+      width: 100%; border: 1.5px solid #d1d5db; border-radius: 12px; padding: 12px; font-size: 15px; margin-top: 8px;
+    }
+    .btn {
+      width: 100%; border: 0; border-radius: 12px; padding: 13px; margin-top: 14px;
+      background: #0c831f; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .btn-y { border: 0; border-radius: 9px; padding: 8px 12px; background: #f8cb46; color: #171a21; font-weight: 800; cursor: pointer; }
+
+    #appScreen { display: none; padding-bottom: 96px; }
+    header { position: sticky; top: 0; z-index: 40; background: #f8cb46; padding: 10px 14px; border-bottom: 1px solid #eab308; }
+    .top { max-width: 1040px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 900; cursor: pointer; user-select: none; }
+    .brand span { color: #0c831f; }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill { border: 0; border-radius: 999px; background: #fff; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer; }
+
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 12px 14px; }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+    .chip { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .chip.active { background: #0c831f; color: #fff; border-color: #0c831f; }
+
+    .offer-bar {
+      background: #fffbeb; border: 1.5px dashed #eab308; border-radius: 14px; padding: 11px 14px;
+      display: flex; justify-content: space-between; align-items: center; margin: 10px 0; cursor: pointer;
+    }
+    .sec-title { margin: 18px 0 10px; font-size: 17px; font-weight: 900; border-bottom: 1.5px solid #e5e7eb; padding-bottom: 5px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 720px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .pcard { background: #fff; border: 1px solid #e5e7eb; border-radius: 15px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+    .pcard img { width: 100%; height: 112px; object-fit: cover; border-radius: 10px; background: #f3f4f6; }
+    .pfoot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .add { border: 1.5px solid #0c831f; background: #f0fdf4; color: #0c831f; border-radius: 8px; padding: 5px 12px; font-weight: 900; cursor: pointer; }
+    .qty { display: inline-flex; align-items: center; background: #0c831f; color: #fff; border-radius: 8px; overflow: hidden; }
+    .qty button { border: 0; background: transparent; color: #fff; width: 26px; height: 28px; font-weight: 900; cursor: pointer; }
+    .qty span { padding: 0 7px; font-size: 12px; font-weight: 800; }
+
+    #cartBar {
+      position: fixed; left: 14px; right: 14px; bottom: 14px; z-index: 50; display: none;
+      max-width: 1012px; margin: 0 auto; background: #0c831f; color: #fff; border-radius: 15px;
+      padding: 13px 16px; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 800;
+    }
+
+    .modal { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; padding: 14px; }
+    .sheet { width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto; background: #fff; border-radius: 20px; padding: 18px; }
+    .mhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .box { background: #f4f6f9; border-radius: 12px; padding: 11px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div id="splash" onclick="hideSplash()">
+    <div class="bolt">⚡</div>
+    <h1 style="margin:14px 0 4px;font-size:34px;font-weight:900;">Jhatpat<span style="color:#0c831f;">india</span></h1>
+    <div style="background:#fff;color:#0c831f;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:800;">10 Min Kirana &amp; Hot Food</div>
+  </div>
+
+  <section id="loginScreen">
+    <div class="card">
+      <div style="font-size:24px;font-weight:900;">⚡ Jhatpat<span style="color:#0c831f;">india</span></div>
+      <div style="color:#6b7280;font-size:13px;margin-top:4px;">Phone number daalo aur turant andar jaao.</div>
+
+      <div class="row">
+        <div class="prefix">+91</div>
+        <input id="phoneInput" type="tel" maxlength="10" placeholder="9876543210" style="margin-top:0;" />
+      </div>
+      <input id="nameInput" type="text" placeholder="Your Name (optional)" />
+      <button id="loginBtn" type="button" class="btn">Continue to Jhatpatindia →</button>
+    </div>
+  </section>
+
+  <div id="appScreen">
+    <header>
+      <div class="top">
+        <div class="brand" onclick="adminTap()">⚡ Jhatpat<span>india</span></div>
+        <div class="pills">
+          <button class="pill" onclick="openModal('couponModal')">Coupons</button>
+          <button class="pill" onclick="openModal('ordersModal')">Orders</button>
+          <button class="pill" onclick="openModal('supportModal')">Support</button>
+          <button class="pill" onclick="logout()">Logout</button>
+        </div>
+      </div>
+      <div class="top" style="margin-top:8px;">
+        <input id="searchInput" type="search" placeholder="Search burger, momos, atta, dal, milk..." oninput="renderCatalog()" style="margin-top:0;background:#fff;" />
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div id="catChips" class="cats"></div>
+      <div class="offer-bar" onclick="openModal('couponModal')">
+        <div><strong id="couponStatus">🎟️ Coupons: JHATPAT50, FIRST100, FAST20, KIRANA15</strong></div>
+        <strong style="color:#0c831f;font-size:12px;">Apply →</strong>
+      </div>
+      <div id="catalog"></div>
+    </div>
+
+    <div id="cartBar" onclick="openCart()">
+      <span id="cartSummary">0 items • Rs 0</span>
+      <span>View Cart →</span>
+    </div>
+  </div>
+
+  <!-- Coupon Pop-up -->
+  <div id="couponModal" class="modal">
+    <div class="sheet">
+      <div class="mhead"><h3 style="margin:0;">🎟️ Coupon Codes</h3><button class="pill" onclick="closeModal('couponModal')">✕</button></div>
+      <div class="box" style="display:flex;justify-content:space-between;align-items:center;"><div><strong>JHATPAT50</strong><div style="font-size:12px;color:#6b7280;">Rs 50 off above Rs 199</div></div><button class="btn-y" onclick="applyCoupon('JHATPAT50')">Apply</button></div>
+      <div class="box" style="display:flex;justify-content:space-between;align-items:center;"><div><strong>FIRST100</strong><div style="font-size:12px;color:#6b7280;">Rs 100 off above Rs 399</div></div><button class="btn-y" onclick="applyCoupon('FIRST100')">Apply</button></div>
+      <div class="box" style="display:flex;justify-content:space-between;align-items:center;"><div><strong>FAST20</strong><div style="font-size:12px;color:#6b7280;">20% off on Fast Food</div></div><button class="btn-y" onclick="applyCoupon('FAST20')">Apply</button></div>
+      <div class="box" style="display:flex;justify-content:space-between;align-items:center;"><div><strong>KIRANA15</strong><div style="font-size:12px;color:#6b7280;">Rs 35 off on Atta, Rice &amp; Dal</div></div><button class="btn-y" onclick="applyCoupon('KIRANA15')">Apply</button></div>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div id="cartModal" class="modal">
+    <div class="sheet">
+      <div class="mhead"><h3 style="margin:0;">Your Cart</h3><button class="pill" onclick="closeModal('cartModal')">✕</button></div>
+      <div id="cartItems"></div>
+      <textarea id="addrInput" rows="2" placeholder="Delivery address..."></textarea>
+      <div id="billBox" class="box" style="margin-top:10px;"></div>
+      <button class="btn" onclick="placeOrder()">Place Order</button>
+    </div>
+  </div>
+
+  <!-- Orders Modal -->
+  <div id="ordersModal" class="modal">
+    <div class="sheet">
+      <div class="mhead"><h3 style="margin:0;">Live Orders</h3><button class="pill" onclick="closeModal('ordersModal')">✕</button></div>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+  <!-- Support Modal -->
+  <div id="supportModal" class="modal">
+    <div class="sheet">
+      <div class="mhead"><h3 style="margin:0;">Customer Support</h3><button class="pill" onclick="closeModal('supportModal')">✕</button></div>
+      <select id="helpTopic"><option>Delivery Delay</option><option>Missing Item</option><option>Payment Help</option></select>
+      <textarea id="helpText" rows="3" placeholder="Apni problem likho..."></textarea>
+      <button class="btn" onclick="sendHelp()">Submit Ticket</button>
+      <div id="helpList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div id="adminModal" class="modal">
+    <div class="sheet">
+      <div class="mhead"><h3 style="margin:0;">Owner Panel (8285)</h3><button class="pill" onclick="closeModal('adminModal')">✕</button></div>
+      <div id="adminOrders"></div>
+    </div>
+  </div>
+
+  <script>
+    const CATS = ["All", "Fast Food", "Atta, Rice & Dal", "Dairy & Bread", "Snacks & Drinks", "Tea & Masala", "Personal Care"];
+    const ITEMS = [
+      { id: "1", name: "Crispy Veg Burger", price: 59, unit: "1 pc", cat: "Fast Food", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80" },
+      { id: "2", name: "Steamed Paneer Momos", price: 79, unit: "8 pcs", cat: "Fast Food", img: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80" },
+      { id: "3", name: "Peri Peri Fries", price: 55, unit: "140 g", cat: "Fast Food", img: "https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=600&q=80" },
+      { id: "4", name: "Sharbati Chakki Atta", price: 240, unit: "5 kg", cat: "Atta, Rice & Dal", img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80" },
+      { id: "5", name: "Basmati Rice & Toor Dal", price: 165, unit: "1 kg", cat: "Atta, Rice & Dal", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80" },
+      { id: "6", name: "Farm Fresh Milk", price: 28, unit: "500 ml", cat: "Dairy & Bread", img: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=600&q=80" },
+      { id: "7", name: "Classic Salted Chips", price: 20, unit: "52 g", cat: "Snacks & Drinks", img: "https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=600&q=80" },
+      { id: "8", name: "Assam Kadak Chai Patti", price: 135, unit: "250 g", cat: "Tea & Masala", img: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=600&q=80" },
+      { id: "9", name: "Herbal Neem Face Wash", price: 149, unit: "100 ml", cat: "Personal Care", img: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=80" }
+    ];
+
+    let activeCat = "All", cart = {}, orders = [], helps = [], coupon = "", taps = 0, currentUser = null;
+
+    function hideSplash() {
+      const s = document.getElementById("splash");
+      if (s) { s.classList.add("hide"); setTimeout(() => s.remove(), 350); }
+    }
+    setTimeout(hideSplash, 1100);
+
+    function enterStore() {
+      const raw = (document.getElementById("phoneInput").value || "").replace(/\D/g, "").slice(-10) || "9876543210";
+      currentUser = { phone: raw, name: (document.getElementById("nameInput").value || "").trim() || "Jhatpat User" };
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appScreen").style.display = "block";
+      renderChips();
+      renderCatalog();
+      renderCartBar();
+      openModal("couponModal");
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", enterStore);
+
+    function logout() {
+      currentUser = null; cart = {}; coupon = "";
+      document.getElementById("appScreen").style.display = "none";
+      document.getElementById("loginScreen").style.display = "flex";
+      renderCartBar();
+    }
+
+    function openModal(id) {
+      if (id === "ordersModal") renderOrders();
+      if (id === "supportModal") renderHelps();
+      document.getElementById(id).style.display = "flex";
+    }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+    function applyCoupon(code) {
+      coupon = code;
+      document.getElementById("couponStatus").textContent = "🎟️ Applied: " + code;
+      closeModal("couponModal");
+      renderCartBar();
+    }
+
+    function renderChips() {
+      document.getElementById("catChips").innerHTML = CATS.map(c =>
+        `<button class="chip ${c === activeCat ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+    }
+    function setCat(c) { activeCat = c; renderChips(); renderCatalog(); }
+
+    function renderCatalog() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const list = activeCat === "All" ? CATS.slice(1) : [activeCat];
+      let html = "";
+      list.forEach(cat => {
+        const items = ITEMS.filter(i => i.cat === cat && (!q || i.name.toLowerCase().includes(q)));
+        if (!items.length) return;
+        html += `<div class="sec-title">${cat}</div><div class="grid">`;
+        items.forEach(i => {
+          const qty = cart[i.id] || 0;
+          const ctrl = qty === 0
+            ? `<button class="add" onclick="setQty('${i.id}',1)">ADD</button>`
+            : `<div class="qty"><button onclick="setQty('${i.id}',${qty - 1})">-</button><span>${qty}</span><button onclick="setQty('${i.id}',${qty + 1})">+</button></div>`;
+          html += `<div class="pcard"><div><img src="${i.img}" alt="${i.name}" /><div style="font-weight:800;font-size:13px;margin-top:6px;">${i.name}</div><div style="font-size:12px;color:#6b7280;">${i.unit}</div></div><div class="pfoot"><strong>Rs ${i.price}</strong>${ctrl}</div></div>`;
+        });
+        html += `</div>`;
+      });
+      document.getElementById("catalog").innerHTML = html || `<div class="box">No items found</div>`;
+    }
+
+    function setQty(id, n) {
+      if (n <= 0) delete cart[id]; else cart[id] = n;
+      renderCatalog(); renderCartBar();
+    }
+
+    function getTotals() {
+      let count = 0, sub = 0, fastSub = 0, kiranaSub = 0;
+      Object.keys(cart).forEach(id => {
+        const it = ITEMS.find(x => x.id === id);
+        if (!it) return;
+        const q = cart[id], line = it.price * q;
+        count += q; sub += line;
+        if (it.cat === "Fast Food") fastSub += line;
+        if (it.cat === "Atta, Rice & Dal") kiranaSub += line;
+      });
+      let disc = 0;
+      if (coupon === "JHATPAT50" && sub >= 199) disc = 50;
+      else if (coupon === "FIRST100" && sub >= 399) disc = 100;
+      else if (coupon === "FAST20") disc = Math.round(fastSub * 0.2);
+      else if (coupon === "KIRANA15" && kiranaSub > 0) disc = 35;
+      if (disc > sub) disc = sub;
+      return { count, sub, disc, total: count ? Math.max(0, sub - disc) + 15 : 0 };
+    }
+
+    function renderCartBar() {
+      const t = getTotals();
+      const bar = document.getElementById("cartBar");
+      if (!t.count) { bar.style.display = "none"; return; }
+      bar.style.display = "flex";
+      document.getElementById("cartSummary").textContent = `${t.count} items • Rs ${Math.max(0, t.sub - t.disc)}`;
+    }
+
+    function openCart() {
+      const t = getTotals();
+      let rows = "";
+      Object.keys(cart).forEach(id => {
+        const it = ITEMS.find(x => x.id === id);
+        if (it) rows += `<div class="box" style="display:flex;justify-content:space-between;"><span>${it.name} × ${cart[id]}</span><strong>Rs ${it.price * cart[id]}</strong></div>`;
+      });
+      document.getElementById("cartItems").innerHTML = rows || `<div class="box">Cart khali hai</div>`;
+      document.getElementById("billBox").innerHTML = `Items: Rs ${t.sub}<br/>Discount (${coupon || "None"}): -Rs ${t.disc}<br/>Delivery: Rs 15<br/><strong>Total: Rs ${t.total}</strong>`;
+      openModal("cartModal");
+    }
+
+    function placeOrder() {
+      const t = getTotals();
+      if (!t.count) return;
+      const addr = (document.getElementById("addrInput").value || "").trim() || "Home Delivery";
+      orders.unshift({ id: "JP-" + Date.now().toString().slice(-4), total: t.total, addr, status: "Packed" });
+      cart = {};
+      closeModal("cartModal");
+      renderCatalog(); renderCartBar(); openModal("ordersModal");
+    }
+
+    function renderOrders() {
+      document.getElementById("ordersList").innerHTML = orders.length
+        ? orders.map(o => `<div class="box"><strong>${o.id} • Rs ${o.total}</strong><div style="font-size:12px;color:#0c831f;">${o.status}</div><div style="font-size:12px;color:#6b7280;">${o.addr}</div></div>`).join("")
+        : `<div class="box">No orders yet</div>`;
+    }
+
+    function sendHelp() {
+      const txt = (document.getElementById("helpText").value || "").trim();
+      if (!txt) return;
+      helps.unshift({ topic: document.getElementById("helpTopic").value, txt });
+      document.getElementById("helpText").value = "";
+      renderHelps();
+    }
+    function renderHelps() {
+      document.getElementById("helpList").innerHTML = helps.map(h => `<div class="box"><strong>${h.topic}</strong><div style="font-size:12px;">${h.txt}</div></div>`).join("");
+    }
+
+    function adminTap() {
+      taps++;
+      setTimeout(() => taps = 0, 1500);
+      if (taps >= 5) {
+        taps = 0;
+        const pin = prompt("Owner PIN:");
+        if (pin === "8285") {
+          document.getElementById("adminOrders").innerHTML = orders.length
+            ? orders.map((o, idx) => `<div class="box"><strong>${o.id} • Rs ${o.total}</strong><select onchange="orders[${idx}].status=this.value"><option ${o.status==="Packed"?"selected":""}>Packed</option><option ${o.status==="Out for Delivery"?"selected":""}>Out for Delivery</option><option ${o.status==="Delivered"?"selected":""}>Delivered</option></select></div>`).join("")
+            : `<div class="box">No orders</div>`;
+          openModal("adminModal");
+        }
+      }
+    }
+  </script>
+</body>
+</html>
